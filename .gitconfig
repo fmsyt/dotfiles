@@ -47,7 +47,7 @@
 [difftool "vim"]
 	cmd = vim -d $LOCAL $REMOTE
 [difftool "nvim"]
-	cmd = vim -d $LOCAL $REMOTE
+	cmd = nvim -d $LOCAL $REMOTE
 [difftool "code"]
 	cmd = code --wait --diff $LOCAL $REMOTE
 [merge]
