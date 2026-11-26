@@ -86,6 +86,10 @@
 !/.config/nvim/.gitignore
 /.config/nvim/lua/config/local.lua
 /.config/nvim/lazy-lock.json
+
+!/.config/opencode/
+/.config/opencode/*
+!/.config/opencode/AGENTS.md
 !/.config/pipewire/
 !/.config/pipewire/**
 !/.config/powershell
