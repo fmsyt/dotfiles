@@ -76,6 +76,7 @@ local conf = {
           },
           html = {},
           yamlls = {
+            filetypes = { "yaml", "yml" },
             settings = {
               yaml = {
                 keyOrdering = false,
@@ -92,6 +93,7 @@ local conf = {
           lua_ls = {
             -- enabled = false,
             single_file_support = true,
+            filetypes = { "lua" },
             settings = {
               Lua = {
                 workspace = {
@@ -158,6 +160,7 @@ local conf = {
           ---@see https://github.com/bmewburn/intelephense-docs/blob/master/installation.md#initialisation-options
           intelephense = {
             enabled = vim.g.lazyvim_php_lsp == "intelephense",
+            filetypes = { "php" },
             settings = {
               intelephense = {
                 environment = {
@@ -168,6 +171,8 @@ local conf = {
           },
           phpactor = {
             enabled = vim.g.lazyvim_php_lsp == "phpactor",
+            filetypes = { "php" },
+            settings = {},
           },
         },
         inlay_hints = { enabled = false },
