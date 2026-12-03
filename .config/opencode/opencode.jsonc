@@ -1,0 +1,123 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "strata/qwen3.8-flash-next-gyro-gyro-m",
+  "compaction": {
+    "auto": true,
+    "buffer": 60548
+  },
+  "share": "disabled",
+  "providers": {
+    "strata": {
+      "package": "@opencode/ai/providers/openai-compatible",
+      "name": "Strata (local)",
+      "settings": {
+        "baseURL": "http://mini-a8.fish-beta.ts.net:8080/v1",
+        "apiKey": "{env:STRATA_API_KEY}"
+      },
+      "models": {
+        "qwen3.8-flash-next-gyro-gyro-m": {
+          "name": "Qwen3.8-Flash-Next Gyro M",
+          "type": "chat",
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"],
+            "reasoning": {
+              "supported": true,
+              "effort": ["low", "medium", "high"],
+              "toggle": true
+            }
+          },
+          "compatibility": {
+            "reasoningField": "reasoning_content"
+          },
+          "variants": [
+            {
+              "id": "low",
+              "settings": {
+                "reasoningEffort": "low"
+              },
+              "body": {
+                "reasoning_budget_tokens": 2048
+              }
+            },
+            {
+              "id": "none",
+              "body": {
+                "reasoning_effort": "none"
+              }
+            },
+            {
+              "id": "budget",
+              "body": {
+                "reasoning_budget_tokens": 4096
+              }
+            }
+          ],
+          "limit": {
+            "context": 131072,
+            "input": 126976,
+            "output": 16384
+          }
+        }
+      }
+    }
+  },
+  "permissions": [
+    {
+      "action": "*",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "subagent",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "*.env",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "grep",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "webfetch",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "websearch",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "skill",
+      "resource": "*",
+      "effect": "ask"
+    }
+  ]
+}

@@ -90,6 +90,8 @@
 !/.config/opencode/
 /.config/opencode/*
 !/.config/opencode/AGENTS.md
+!/.config/opencode/opencode.json
+!/.config/opencode/opencode.jsonc
 !/.config/pipewire/
 !/.config/pipewire/**
 !/.config/powershell
