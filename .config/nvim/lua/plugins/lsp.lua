@@ -159,7 +159,7 @@ local conf = {
 
           ---@see https://github.com/bmewburn/intelephense-docs/blob/master/installation.md#initialisation-options
           intelephense = {
-            enabled = vim.g.lazyvim_php_lsp == "intelephense",
+            enable = vim.g.lazyvim_php_lsp == "intelephense",
             filetypes = { "php" },
             settings = {
               intelephense = {
@@ -170,7 +170,7 @@ local conf = {
             },
           },
           phpactor = {
-            enabled = vim.g.lazyvim_php_lsp == "phpactor",
+            enable = vim.g.lazyvim_php_lsp == "phpactor",
             filetypes = { "php" },
             settings = {},
           },
