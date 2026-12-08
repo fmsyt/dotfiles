@@ -59,6 +59,7 @@
 !/.config/fish/functions/explorer.fish
 !/.config/fish/functions/fzf.fish
 !/.config/fish/functions/git.fish
+!/.config/fish/functions/herdr.fish
 !/.config/fish/functions/ide.fish
 !/.config/fish/functions/la.fish
 !/.config/fish/functions/lazygit.fish
