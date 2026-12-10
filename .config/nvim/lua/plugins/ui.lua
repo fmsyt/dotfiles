@@ -44,11 +44,11 @@ return {
     dependencies = {
       "lewis6991/gitsigns.nvim",
     },
-    opts = function()
-      local config = require("scrollbar.config").get()
-      require("scrollbar").setup(config)
-      require("scrollbar.handlers.gitsigns").setup()
-    end,
+    opts = {
+      providers = {
+        gitsigns = true,
+      },
+    },
   },
   {
     "folke/snacks.nvim",
