@@ -2,43 +2,9 @@ local wezterm = require("wezterm")
 local act = wezterm.action
 local actions = require("actions")
 
+local prefix_key = "f"
 local herdr_prefix = "\x06" -- Ctrl-f
 local tmux_prefix = "\x06" -- Ctrl-f
-local zellij_prefix = "\x1b" -- Alt
-
---- @param prefix string
---- @param key string
---- @return wezterm.Action
-local function send_char_with_prefix(prefix, char)
-	return act.SendString(prefix .. char)
-end
-
---- @param key string
---- @param mods string?
---- @param prefix string?
---- @return wezterm.Action
-local function send_key_fallback_tty(key, mods, prefix)
-	if type(prefix) == "nil" then
-		return act.SendKey({ key = key, mods = mods })
-	end
-
-	return act.Multiple({
-		act.SendString(prefix),
-		act.SendKey({ key = key, mods = mods }),
-	})
-end
-
---- @param key string
---- @param mods string?
---- @return wezterm.Action
-local function send_key_fallback_tmux(key, mods)
-	local prefix = nil
-	if string.find(mods or "", "LEADER") then
-		prefix = tmux_prefix
-	end
-
-	return send_key_fallback_tty(key, mods, prefix)
-end
 
 --- @param window wezterm.Window
 --- @param pane wezterm.Pane
@@ -59,8 +25,6 @@ local function handle_action(window, pane, map)
 
 	if vars["WEZTERM_IN_TMUX"] == "1" and map["tmux"] then
 		action_callback = map["tmux"]
-	elseif vars["IN_ZELLIJ"] == "1" and map["zellij"] then
-		action_callback = map["zellij"]
 	elseif vars["TMUX_IN_HERDR"] == "1" and map["herdr"] then
 		action_callback = map["herdr"]
 	end
@@ -68,119 +32,27 @@ local function handle_action(window, pane, map)
 	window:perform_action(action_callback, pane)
 end
 
----prefixキーが押されるとき、特定のtty環境下ではそこにfallbackする
----@param key string
----@param mods? string
----@param action wezterm.Action
----@param action_overrides? table<"herdr"|"tmux"|"zellij", wezterm.Action|nil>
-local function key_prefixed(key, mods, action, action_overrides)
-	local field_action = action
-	local overrides = action_overrides or {}
-
-	field_action = wezterm.action_callback(function(win, pane)
+local function activate_prefix()
+	return wezterm.action_callback(function(win, pane)
 		handle_action(win, pane, {
-			default = action,
-			herdr = overrides.herdr or send_char_with_prefix(herdr_prefix, key),
-			tmux = overrides.tmux or send_char_with_prefix(tmux_prefix, key),
-			zellij = overrides.zellij or send_char_with_prefix(zellij_prefix, key),
+			default = act.ActivateKeyTable({
+				name = "wezterm_prefix",
+				one_shot = true,
+				timeout_milliseconds = 2000,
+			}),
+			herdr = act.SendString(herdr_prefix),
+			tmux = act.SendString(tmux_prefix),
 		})
 	end)
-
-	local item = {
-		key = key,
-		mods = mods,
-		action = field_action,
-	}
-
-	return item
 end
 
 local function apply(config)
-	config.leader = { key = "f", mods = "CTRL", timeout_milliseconds = 2000 }
-
 	config.keys = {
-		key_prefixed("d", "LEADER", act.Nop),
-		key_prefixed("%", "LEADER|SHIFT", act.SplitHorizontal({ domain = "CurrentPaneDomain" })),
-		key_prefixed('"', "LEADER|SHIFT", act.SplitVertical({ domain = "CurrentPaneDomain" })),
+		{ key = prefix_key, mods = "CTRL", action = activate_prefix() },
 		{ key = "Tab", mods = "CTRL", action = act.ActivateTabRelative(1) },
 		{ key = "Tab", mods = "SHIFT|CTRL", action = act.ActivateTabRelative(-1) },
-		key_prefixed("z", "LEADER", act.TogglePaneZoomState),
-		key_prefixed("x", "LEADER", act.CloseCurrentPane({ confirm = true })),
-		key_prefixed("h", "LEADER", act.ActivatePaneDirection("Left")),
-		key_prefixed("j", "LEADER", act.ActivatePaneDirection("Down")),
-		key_prefixed("k", "LEADER", act.ActivatePaneDirection("Up")),
-		key_prefixed("l", "LEADER", act.ActivatePaneDirection("Right")),
-		{
-			key = "LeftArrow",
-			mods = "LEADER|CTRL",
-			action = wezterm.action_callback(function(win, pane)
-				handle_action(win, pane, {
-					default = act.AdjustPaneSize({ "Left", 5 }),
-					tmux = send_key_fallback_tmux("LeftArrow", "CTRL"),
-				})
-			end),
-		},
-		{
-			key = "DownArrow",
-			mods = "LEADER|CTRL",
-			action = wezterm.action_callback(function(win, pane)
-				handle_action(win, pane, {
-					default = act.AdjustPaneSize({ "Down", 5 }),
-					tmux = send_key_fallback_tmux("DownArrow", "CTRL"),
-				})
-			end),
-		},
-		{
-			key = "UpArrow",
-			mods = "LEADER|CTRL",
-			action = wezterm.action_callback(function(win, pane)
-				handle_action(win, pane, {
-					default = act.AdjustPaneSize({ "Up", 5 }),
-					tmux = send_key_fallback_tmux("UpArrow", "CTRL"),
-				})
-			end),
-		},
-		{
-			key = "RightArrow",
-			mods = "LEADER|CTRL",
-			action = wezterm.action_callback(function(win, pane)
-				handle_action(win, pane, {
-					default = act.AdjustPaneSize({ "Right", 5 }),
-					tmux = send_key_fallback_tmux("RightArrow", "CTRL"),
-				})
-			end),
-		},
-		key_prefixed("t", "LEADER", act.SpawnTab("CurrentPaneDomain")),
-		key_prefixed("w", "LEADER", act.CloseCurrentTab({ confirm = true })),
-		key_prefixed("[", "LEADER", act.ActivateTabRelative(-1)),
-		key_prefixed("]", "LEADER", act.ActivateTabRelative(1)),
-		key_prefixed("{", "LEADER|SHIFT", act.RotatePanes("CounterClockwise")),
-		key_prefixed("}", "LEADER|SHIFT", act.RotatePanes("Clockwise")),
 
 		{ key = "Enter", mods = "ALT", action = act.ToggleFullScreen },
-
-		key_prefixed(
-			"s",
-			"LEADER",
-			act.ShowLauncherArgs({
-				-- flags = "FUZZY|WORKSPACES",
-				flags = "WORKSPACES",
-			})
-		),
-
-		-- Rename workspace
-		key_prefixed(
-			"$",
-			"LEADER|SHIFT",
-			act.PromptInputLine({
-				description = "(wezterm) Set workspace title:",
-				action = wezterm.action_callback(function(_, _, line)
-					if line then
-						wezterm.mux.rename_workspace(wezterm.mux.get_active_workspace(), line)
-					end
-				end),
-			})
-		),
 
 		--   { key = '!', mods = 'CTRL', action = act.ActivateTab(0) },
 		--   { key = '!', mods = 'SHIFT|CTRL', action = act.ActivateTab(0) },
@@ -252,8 +124,6 @@ local function apply(config)
 		{ key = "R", mods = "CTRL", action = act.ReloadConfiguration },
 		{ key = "R", mods = "SHIFT|CTRL", action = act.ReloadConfiguration },
 
-		key_prefixed("=", "LEADER", actions.increase_opacity),
-		key_prefixed("-", "LEADER", actions.decrease_opacity),
 		--   { key = 'T', mods = 'CTRL', action = act.SpawnTab 'CurrentPaneDomain' },
 		--   { key = 'T', mods = 'SHIFT|CTRL', action = act.SpawnTab 'CurrentPaneDomain' },
 		--   { key = 'U', mods = 'CTRL', action = act.CharSelect{ copy_on_select = true, copy_to =  'ClipboardAndPrimarySelection' } },
@@ -283,8 +153,6 @@ local function apply(config)
 		--   { key = 'm', mods = 'SUPER', action = act.Hide },
 		--   { key = 'n', mods = 'SHIFT|CTRL', action = act.SpawnWindow },
 		--   { key = 'n', mods = 'SUPER', action = act.SpawnWindow },
-		key_prefixed("n", "LEADER", act.SwitchWorkspaceRelative(-1)),
-		key_prefixed("p", "LEADER", act.SwitchWorkspaceRelative(1)),
 		--   { key = 'p', mods = 'SHIFT|CTRL', action = act.ActivateCommandPalette },
 		--   { key = 'r', mods = 'SHIFT|CTRL', action = act.ReloadConfiguration },
 		--   { key = 'r', mods = 'SUPER', action = act.ReloadConfiguration },
@@ -322,6 +190,52 @@ local function apply(config)
 		--   { key = 'Paste', mods = 'NONE', action = act.PasteFrom 'Clipboard' },
 	}
 	config.key_tables = {
+		wezterm_prefix = {
+			{ key = "d", mods = "NONE", action = act.Nop },
+			{ key = "%", mods = "SHIFT", action = act.SplitHorizontal({ domain = "CurrentPaneDomain" }) },
+			{ key = '"', mods = "SHIFT", action = act.SplitVertical({ domain = "CurrentPaneDomain" }) },
+			{ key = "z", mods = "NONE", action = act.TogglePaneZoomState },
+			{ key = "x", mods = "NONE", action = act.CloseCurrentPane({ confirm = true }) },
+			{ key = "h", mods = "NONE", action = act.ActivatePaneDirection("Left") },
+			{ key = "j", mods = "NONE", action = act.ActivatePaneDirection("Down") },
+			{ key = "k", mods = "NONE", action = act.ActivatePaneDirection("Up") },
+			{ key = "l", mods = "NONE", action = act.ActivatePaneDirection("Right") },
+			{ key = "LeftArrow", mods = "CTRL", action = act.AdjustPaneSize({ "Left", 5 }) },
+			{ key = "DownArrow", mods = "CTRL", action = act.AdjustPaneSize({ "Down", 5 }) },
+			{ key = "UpArrow", mods = "CTRL", action = act.AdjustPaneSize({ "Up", 5 }) },
+			{ key = "RightArrow", mods = "CTRL", action = act.AdjustPaneSize({ "Right", 5 }) },
+			{ key = "t", mods = "NONE", action = act.SpawnTab("CurrentPaneDomain") },
+			{ key = "w", mods = "NONE", action = act.CloseCurrentTab({ confirm = true }) },
+			{ key = "[", mods = "NONE", action = act.ActivateTabRelative(-1) },
+			{ key = "]", mods = "NONE", action = act.ActivateTabRelative(1) },
+			{ key = "{", mods = "SHIFT", action = act.RotatePanes("CounterClockwise") },
+			{ key = "}", mods = "SHIFT", action = act.RotatePanes("Clockwise") },
+			{
+				key = "s",
+				mods = "NONE",
+				action = act.ShowLauncherArgs({
+					-- flags = "FUZZY|WORKSPACES",
+					flags = "WORKSPACES",
+				}),
+			},
+			{
+				-- Rename workspace
+				key = "$",
+				mods = "SHIFT",
+				action = act.PromptInputLine({
+					description = "(wezterm) Set workspace title:",
+					action = wezterm.action_callback(function(_, _, line)
+						if line then
+							wezterm.mux.rename_workspace(wezterm.mux.get_active_workspace(), line)
+						end
+					end),
+				}),
+			},
+			{ key = "=", mods = "NONE", action = actions.increase_opacity },
+			{ key = "-", mods = "NONE", action = actions.decrease_opacity },
+			{ key = "n", mods = "NONE", action = act.SwitchWorkspaceRelative(-1) },
+			{ key = "p", mods = "NONE", action = act.SwitchWorkspaceRelative(1) },
+		},
 		copy_mode = {
 			{ key = "Tab", mods = "NONE", action = act.CopyMode("MoveForwardWord") },
 			{ key = "Tab", mods = "SHIFT", action = act.CopyMode("MoveBackwardWord") },
