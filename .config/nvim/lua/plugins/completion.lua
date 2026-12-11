@@ -1,6 +1,15 @@
 return {
   "saghen/blink.cmp",
   opts = {
+    sources = {
+      providers = {
+        copilot = {
+          enabled = function()
+            return not vim.tbl_contains(vim.g.copilot_cmp_disabled_filetypes or {}, vim.bo.filetype)
+          end,
+        },
+      },
+    },
     completion = {
       list = {
         selection = {

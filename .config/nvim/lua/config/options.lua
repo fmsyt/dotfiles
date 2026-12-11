@@ -8,6 +8,13 @@ vim.g.lazyvim_php_lsp = "intelephense"
 --- @type "codeium" | "copilot"
 vim.g.ai_agent = "copilot"
 
+--- blink.cmp で Copilot のサジェストを無効化するファイルタイプ
+--- @type string[]
+vim.g.copilot_cmp_disabled_filetypes = {
+  "markdown",
+  "text",
+}
+
 --- `snacks.nvim` のスクロール機能を無効にするIPアドレス
 --- @type string[]
 vim.g.snacks_disable_scroll_hosts = {}
