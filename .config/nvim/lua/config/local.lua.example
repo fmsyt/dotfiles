@@ -24,23 +24,3 @@ vim.g.snacks_disable_scroll_hosts = {
 vim.g.default_disable_auto_format_excludes = {
   -- "*/project_name/**/*.php",
 }
-
---- Copilot のサジェストを無効化する 'filetype' / 拡張子 (追加)
---- 初期値 (Markdown / plaintext / help / rst などドキュメント系) に重ねる。
---- `false` を指定すると初期値を解除して有効にする。
---- @see lua/plugins/completion.lua の default_copilot_disable_filetypes
---- @type table<string, boolean>
-vim.g.copilot_disable_filetypes = {
-  -- json = true,
-  -- yaml = true,
-  -- lock = true,
-  -- markdown = false, -- 初期値でも無効になっているものを戻す
-}
-
---- Copilot の候補数 (blink-copilot)。小さいほど候補の循環取得 = リクエストが減る
---- @type integer?
-vim.g.copilot_max_completions = nil
-
---- 打鍵中の再リクエスト間隔 ms。上げると要求回数が減る (体感が遅れる)
---- @type integer?
-vim.g.copilot_debounce = nil
