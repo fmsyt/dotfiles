@@ -30,10 +30,12 @@ abbr gs 'git status'
 abbr gst 'git status'
 abbr ga 'git add'
 abbr ga. 'git add .'
-abbr --set-cursor=! gcm 'git commit -m "!"'
+abbr --set-cursor=% gcm 'git commit -m "%"'
 abbr gc 'git commit'
 abbr gp 'git push'
 abbr gco 'git checkout'
+
+abbr --command git co checkout
 
 abbr lg lazygit
 
