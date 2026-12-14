@@ -60,9 +60,20 @@ for x in (seq 5)
     abbr fd$x. "find . -maxdepth $x -type d"
 end
 
-for x in (seq 5)
-    abbr .$x "awk '{print \$$x}'"
+function expand_awk_fields
+    set -l numbers (string replace --regex '^\.' '' -- $argv[1] | string split ',')
+
+    set -l fields
+    for number in $numbers
+        set --append fields (string join '' '$' $number)
+    end
+
+    printf "awk '{print %s}'" (string join ', ' -- $fields)
 end
+
+abbr --add awk_fields \
+    --regex '^\.[1-9][0-9]*(,[1-9][0-9]*)*$' \
+    --function expand_awk_fields
 
 abbr --set-cursor nr 'npm run (jq -r ".scripts | keys[]" package.json | fzf)'
 
