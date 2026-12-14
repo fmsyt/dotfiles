@@ -1,0 +1,12 @@
+{
+  "If empty": {
+    "prefix": "ife",
+    "body": ["if (empty($1)) {$0}"],
+    "description": "Insert an if empty statement"
+  },
+  "If not empty": {
+    "prefix": "ifne",
+    "body": ["if (!empty($1)) {$0}"],
+    "description": "Insert an if not empty statement"
+  }
+}
