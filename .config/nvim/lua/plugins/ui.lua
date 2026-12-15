@@ -39,6 +39,15 @@ return {
     end,
   },
   {
+    "lewis6991/gitsigns.nvim",
+    opts = {
+      diff_opts = {
+        -- インデントや行末スペースなど、空白文字だけの変更は差分表示しない
+        ignore_whitespace = true,
+      },
+    },
+  },
+  {
     -- ファイルの現在位置を可視化してくれるプラグイン
     "petertriho/nvim-scrollbar",
     dependencies = {
