@@ -57,6 +57,12 @@ return {
       providers = {
         gitsigns = true,
       },
+      marks = {
+        -- 数値が小さいほど優先されるため、diagnostics（2〜5）よりGit差分を優先する
+        GitAdd = { priority = 1 },
+        GitChange = { priority = 1 },
+        GitDelete = { priority = 1 },
+      },
     },
   },
   {
