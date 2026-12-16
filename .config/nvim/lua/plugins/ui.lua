@@ -73,6 +73,10 @@ return {
       opts.lazygit.config = vim.tbl_deep_extend("force", opts.lazygit.config or {}, {
         os = {
           editPreset = "nvim-remote",
+          -- nvim-remote の既定値は --remote-tab で新しいタブを作るため、
+          -- --remote を使って現在のウィンドウで開く
+          edit = [[nvim --server "$NVIM" --remote-send "q"; nvim --server "$NVIM" --remote {{filename}}]],
+          editAtLine = [[nvim --server "$NVIM" --remote-send "q"; nvim --server "$NVIM" --remote {{filename}}; nvim --server "$NVIM" --remote-send ":{{line}}<CR>"]],
         },
       })
 
