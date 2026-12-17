@@ -6,3 +6,4 @@ gitignore.*
 /.push-lock
 
 **/.claude/settings.local.json
+**/.sakana
